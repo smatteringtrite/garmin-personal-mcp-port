@@ -1,0 +1,46 @@
+[
+ {
+  "name": "run-review",
+  "description": "Review a run as a coach: planned workout against the laps, rep fade, HR drift, recovery",
+  "arguments": [
+   {
+    "name": "activity",
+    "description": "An activity id, or words of its name; empty = the latest run",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "strength-review",
+  "description": "Review a strength session as a coach: planned sets against done, top sets, rest, recovery",
+  "arguments": [
+   {
+    "name": "activity",
+    "description": "An activity id, or words of its name; empty = the latest strength session",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "swim-review",
+  "description": "Review a swim as a coach: planned workout against the laps, set fade, SWOLF and strokes, recovery",
+  "arguments": [
+   {
+    "name": "activity",
+    "description": "An activity id, or words of its name; empty = the latest swim",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "ride-review",
+  "description": "Review a ride as a coach: speed, climbing, power, grit and flow, the same route before, recovery",
+  "arguments": [
+   {
+    "name": "activity",
+    "description": "An activity id, or words of its name; empty = the latest ride",
+    "required": false
+   }
+  ]
+ }
+]

@@ -1,0 +1,471 @@
+[
+ {
+  "name": "listActivities",
+  "description": "List the user's Garmin activities (most recent first) as a compact summary: id, name, type,\nlocal start time, distance (km), moving duration, average pace, average/max heart rate,\ncadence, ascent; when Garmin has them: elapsed time (if longer than moving time), race flag,\nGarmin training load, aerobic/anaerobic training effect and label, seconds in HR zones 1-5,\ncalories, moderate/vigorous intensity minutes, body battery change, steps, swim SWOLF, pool\nlength, lengths and strokes, power, mountain-bike grit and flow, a ride's km/h, ascent per hour\nand easy (zones 1-2) and hard (zones 4-5) share of the zone time, running form (stride,\nground contact, vertical oscillation and ratio), grade-adjusted pace, best efforts (1k,\nmile, 5k, 10k, half, marathon) and run/walk segments. Dates are yyyy-MM-dd. Set raw=true for Garmin's\nfull JSON. limit is at most 200; names filters the last 200 activities of the date window.\nUse it to find activity ids and to compare many activities. For the laps, sets or plan of one\nactivity, give its id to getActivityLaps, getActivitySets or getActivityWorkouts.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "startDate": {
+     "type": "string",
+     "description": "Start date yyyy-MM-dd (optional)"
+    },
+    "endDate": {
+     "type": "string",
+     "description": "End date yyyy-MM-dd (optional)"
+    },
+    "activityType": {
+     "type": "string",
+     "description": "Activity type key (optional): a parent type such as running or cycling, or a subtype such as trail_running"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Max number of activities, default 20"
+    },
+    "raw": {
+     "type": "boolean",
+     "description": "Return Garmin's raw JSON instead of the summary"
+    },
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Activity names (optional): keep only the activities whose name contains one of them, ignoring case"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getActivity",
+  "description": "Garmin's full JSON for one activity: summaryDTO (start time, distance in metres, duration and\nmovingDuration in seconds, averageSpeed in m/s, HR, calories, training effect and load,\nintensity minutes, Body Battery change, sets and reps of a strength session), splitSummaries\n(one total per split type, such as the run and walk segments), the activity type and\nmetadataDTO (device maker, lap count, personal record flag). Private ids are left out.\nUse it for a field that listActivities does not give: listActivities gives the common fields\nin km and min/km, for many activities in one call. It has no laps, sets or samples: use\ngetActivityLaps, getActivitySets or downloadActivityFit for them.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "activityId": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Garmin activity id"
+    }
+   },
+   "required": [
+    "activityId"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getActivityWorkouts",
+  "description": "The planned workout that an activity followed, as created in Garmin Connect: its steps in\norder, each with its intensity (warmup/active/rest/recovery/cooldown), its duration (time in\nseconds, reps, or open), its target (cadence, heart rate, pace, or open, with low and high\nvalues), the exercise for strength steps, and the coach's notes. A step with durationType\nREPEAT_UNTIL_STEPS_CMPLT repeats the steps from stepIndex durationValue up to it, targetValue\ntimes in all. Use it for the whole plan and its notes. For plan against done (hit or miss),\nread the plan field of getActivitySets (strength) or getActivityLaps (runs) instead; a ride\nor a swim has no plan field.\nAn empty list means the activity followed no planned workout. Null fields are left out.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "activityId": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Garmin activity id"
+    }
+   },
+   "required": [
+    "activityId"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "downloadActivityFit",
+  "description": "Download the ORIGINAL .FIT file of an activity and save it on the user's computer.\nReturns the absolute path of the saved .fit file (second-by-second HR, cadence, speed, laps).\nThe file is saved once in the fit folder of the data dir; a later call does not download it\nagain. Use it only when the user wants the file itself: getActivityLaps and getActivitySets\nalready read it.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "activityId": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Garmin activity id"
+    }
+   },
+   "required": [
+    "activityId"
+   ]
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getActivityLaps",
+  "description": "Laps of an activity as recorded by the watch (manual laps, auto-lap every km, or workout\nsteps), read from the original .FIT file. One row per lap: distance (km), timer time,\npace (min/km, foot sports) or speed (km/h), average/max HR, cadence (spm for running),\nascent/descent, average power, running form (gctMs, vertRatioPct, vertOscCm, strideCm),\nintensity (active, interval, rest, recovery, warmup, cooldown; the auto laps of a free run can\nbe interval), lap trigger, and the step of the planned workout (step: the reps of one drill\nshare it). A swim lap also has metres, swimPace (per 100 m), stroke, lengths, swolf and strokes.\nUse it for intervals and per-km splits; getActivity does not have them.\nFor a run: split (pace of the first and second half, kind, hrDriftPct) and, for a structured\nworkout, work (reps, pace, avgHR, and the fade of each step with more than one rep, pct). For a\nswim: sets, the laps in a row of one distance, stroke and intensity (reps, firstPace, lastPace, pct: above 0 is\nslower, firstSwolf, lastSwolf). null is n/a.\nFor a run, plan is the planned workout that the watch ran (null without one): its name and,\nper lap with a step in lap order, the step's target (type, low, high, unit; or zone), done (the\nlap in that unit), verdict (hit inside the target, ends included, or miss) and off (how far\noutside, in the unit: s/km for pace, above 0 is slower). An open or zone target, a target in\n%max or %ftp, a target outside a plausible range, a lap under 15 m or 8 s or a lap without the\nvalue has verdict null.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "activityId": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Garmin activity id"
+    }
+   },
+   "required": [
+    "activityId"
+   ]
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getActivitySets",
+  "description": "Strength training sets of an activity, read from the original .FIT file. One entry per\nexercise, in the order first done, with its movement category, its primary and secondary\nmuscles (from Garmin's exercise catalogue) and its active sets: reps,\nweight (kg, absent when none was recorded), set time in seconds and the rest after the set\n(restSec). Each exercise with weight also has top (the heaviest set of 1 to 12 reps, then the\nmost reps; without one, the heaviest set) and e1rmKg (the best estimated 1RM, Epley, of its\nsets of 1 to 12 reps; null when it has none). Exercise names are stable across sessions, so\nthey can be used for per-exercise trends. Edits made later in Garmin Connect (renamed\nexercises, corrected reps or weights) are not in the .FIT file. Use it for strength sessions;\nfor runs, rides and swims use getActivityLaps.\nplan is the planned workout that the watch ran (null without one): its name and, per planned\nexercise and rep plan (a pyramid gives a row per rep plan) in plan order, plannedSets,\nplannedReps (low to high; high null is at least low),\ndoneSets, reps, and verdict (hit or miss, why: sets or reps; extra and over count the done sets\nabove the plan and above the high end); a warm-up or cool-down row (part) and a notInPlan row\nhave verdict null. In a rest-pause group (a repeat of one exercise with a rest of 20 s or less\ninside it and a longer rest after it), only the first set of each pass is judged on reps.\nSuch a row has restPause true.\nEach planned row also has plannedRestSec: the planned rests right after its sets,\nin seconds and plan order (null: an open rest, ended with the lap button; empty: no\nrest right after it, such as the first exercise of a superset).",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "activityId": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Garmin activity id"
+    }
+   },
+   "required": [
+    "activityId"
+   ]
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getHrvRange",
+  "description": "Overnight HRV for a date range, yyyy-MM-dd: hrvSummaries, one row per night with HRV data\n(a night without data has no row), with calendarDate, lastNightAvg (ms, the average of the\nnight), lastNight5MinHigh, weeklyAvg (the 7-night average), status (BALANCED, UNBALANCED or\nLOW) and baseline (balancedLow to balancedUpper: the normal range). Ask at most 28 days in\none call: Garmin may refuse a longer range. Use it for the HRV trend; for the sleep of a\nnight use getSleep, and for resting HR use getDailyHeartRate or getDailySummary.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "fromDate": {
+     "type": "string",
+     "description": "From date yyyy-MM-dd"
+    },
+    "toDate": {
+     "type": "string",
+     "description": "To date yyyy-MM-dd"
+    }
+   },
+   "required": [
+    "fromDate",
+    "toDate"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getDailyHeartRate",
+  "description": "Heart rate of one day, yyyy-MM-dd: restingHeartRate, minHeartRate and maxHeartRate (bpm),\nlastSevenDaysAvgRestingHeartRate, and heartRateValues, the samples of the day as [timestamp,\nbpm] pairs (several hundred, so the answer is about 13 KB). Use it for the HR curve of a day.\nFor resting HR over several days use getDailySummary with fromDate and toDate; for the zone\nlimits use getHeartRateZones.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "date": {
+     "type": "string",
+     "description": "Date yyyy-MM-dd"
+    }
+   },
+   "required": [
+    "date"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getSleep",
+  "description": "Sleep for one night (date: the morning you woke up), or for up to 14 nights (fromDate and\ntoDate), yyyy-MM-dd, as one compact row per night: bedtime and wake (local HH:mm), hours of\nsleep, deep, light, REM and awake, the sleep score and its quality, the sleep need (hours),\naverage heart rate, average and lowest SpO2, average respiration, awake count, average sleep\nstress and Garmin's feedback. Missing values are left out, and a night without sleep data has\nonly its date. Set raw=true for Garmin's JSON.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "date": {
+     "type": "string",
+     "description": "Date yyyy-MM-dd"
+    },
+    "fromDate": {
+     "type": "string",
+     "description": "First date yyyy-MM-dd, with toDate"
+    },
+    "toDate": {
+     "type": "string",
+     "description": "Last date yyyy-MM-dd, with fromDate"
+    },
+    "raw": {
+     "type": "boolean",
+     "description": "Return Garmin's raw JSON instead of the summary"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getWeight",
+  "description": "Weight for a date range, yyyy-MM-dd: the latest weight of each day (with body fat, muscle\nand bone mass, BMI and body water when a scale records them), the average of the range, and\nthe last weight before and the first after the range. Set includeAll=true for every entry\nof each day. Weight, muscle mass and bone mass are in grams. The range has no day cap: ask a\ntrend of months in one call.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "fromDate": {
+     "type": "string",
+     "description": "From date yyyy-MM-dd"
+    },
+    "toDate": {
+     "type": "string",
+     "description": "To date yyyy-MM-dd"
+    },
+    "includeAll": {
+     "type": "boolean",
+     "description": "Every weight entry of each day, not only the latest"
+    }
+   },
+   "required": [
+    "fromDate",
+    "toDate"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getBodyBattery",
+  "description": "Body Battery for up to 14 days, yyyy-MM-dd: for each day how much it charged and drained,\nits readings through the day as [timestamp, level] pairs, and the events that changed it\n(sleep, activities, stress, naps) with their start, duration and impact, and Garmin's\nfeedback. Use it to see why Body Battery went up or down. For one number per day with steps\nand stress use getDailySummary; for the change of one activity, listActivities.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "fromDate": {
+     "type": "string",
+     "description": "From date yyyy-MM-dd"
+    },
+    "toDate": {
+     "type": "string",
+     "description": "To date yyyy-MM-dd"
+    }
+   },
+   "required": [
+    "fromDate",
+    "toDate"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getHeartRateZones",
+  "description": "The heart rate zones set in Garmin Connect: a list with one entry per sport that has its own\nzones (sport DEFAULT for the others), each with trainingMethod (how Garmin sets the zones),\nzone1Floor to zone5Floor (the lowest bpm of each zone; a zone ends where the next one\nstarts, zone 5 at maxHeartRateUsed), maxHeartRateUsed, restingHeartRateUsed and\nlactateThresholdHeartRateUsed. It takes no parameters. It gives the limits only: the time in\neach zone of an activity is hrZonesSec in listActivities.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {}
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getFitnessAge",
+  "description": "Garmin fitness age for a date, yyyy-MM-dd: fitnessAge, chronologicalAge, achievableFitnessAge\nand previousFitnessAge, and components: bodyFat, vigorousDaysAvg and vigorousMinutesAvg (per\nweek) and rhr (resting HR), each with its value and, when Garmin suggests one, targetValue and\npotentialAge (the fitness age at the target). stale is Garmin's flag for an old value. Use it\nfor fitness age; for the body fat trend use getWeight.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "date": {
+     "type": "string",
+     "description": "Date yyyy-MM-dd"
+    }
+   },
+   "required": [
+    "date"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "getDailySummary",
+  "description": "Daily user summary (steps, calories, stress, body battery, resting HR) for one date, or for up to 14 days (fromDate and toDate; the range answer has Garmin's v2 field names), yyyy-MM-dd. Use it for the totals of each day; for sleep use getSleep, for the Body Battery events getBodyBattery, and for the HR samples getDailyHeartRate.",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "date": {
+     "type": "string",
+     "description": "Date yyyy-MM-dd"
+    },
+    "fromDate": {
+     "type": "string",
+     "description": "First date yyyy-MM-dd, with toDate"
+    },
+    "toDate": {
+     "type": "string",
+     "description": "Last date yyyy-MM-dd, with fromDate"
+    }
+   }
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ },
+ {
+  "name": "garminGet",
+  "description": "Generic read-only GET on the Garmin Connect Personal API, for endpoints not covered by the\nother tools or when a query parameter name has to be adjusted. 'path' is relative and starts\nwith '/', e.g. /fitnessage-service/fitnessage/v2/2026-10-25 . 'query' is an optional\nURL query string without '?', e.g. date=2026-10-25&foo=bar .",
+  "inputSchema": {
+   "type": "object",
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Relative API path starting with /"
+    },
+    "query": {
+     "type": "string",
+     "description": "Query string, e.g. a=1&b=2"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "ui": {
+    "visibility": [
+     "model"
+    ]
+   }
+  }
+ }
+]
