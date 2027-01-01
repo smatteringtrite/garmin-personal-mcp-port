@@ -13,32 +13,35 @@ Everything here works on macOS and Linux. Only the steps that say so need a netw
 ## Comparing with the original
 
 `tools/parity/run.sh` runs the original and the port against a fake Garmin server and fails if any
-answer or request differs. It needs three npm packages. Get them once, with a network:
+answer or request differs. This and the generated files need four npm packages. Get them once, with a
+network:
 
 ```sh
 mkdir -p tools/parity/node_modules && cd tools/parity/node_modules
-npm pack @indaco/garmin-personal-mcp@0.20.0 @garmin/fitsdk@21.223.0 fflate@0.8.4
+npm pack @indaco/garmin-personal-mcp@0.20.0 @garmin/fitsdk@21.223.0 @garmin/fitsdk@21.225.0 fflate@0.8.4
 go run ../../sums *.tgz | diff ../packages.sums - && echo OK
 ```
 
 Go on only if this ends with `OK`: the packages then have both checksums that `packages.sums` lists.
 
 ```sh
-mkdir -p original @garmin/fitsdk fflate
+mkdir -p original @garmin/fitsdk fitsdk-new fflate
 tar -xzf indaco-garmin-personal-mcp-0.20.0.tgz -C original --strip-components 1
 tar -xzf garmin-fitsdk-21.223.0.tgz -C @garmin/fitsdk --strip-components 1
+tar -xzf garmin-fitsdk-21.225.0.tgz -C fitsdk-new --strip-components 1
 tar -xzf fflate-0.8.4.tgz -C fflate --strip-components 1
 cd ../../..
 tools/parity/run.sh
 ```
 
-A good result ends with `OK: no difference`.
+A good result ends with `OK: no difference`. The comparison makes its .FIT files with the SDK version that
+the original has inside, because the port knows more exercise names.
 
 ## Generated files
 
 With the packages from above:
 
-- `fitprofile_gen.go`: `node tools/genprofile/gen.mjs tools/parity/node_modules/@garmin/fitsdk | gofmt > fitprofile_gen.go`
+- `fitprofile_gen.go`: `node tools/genprofile/gen.mjs tools/parity/node_modules/fitsdk-new | gofmt > fitprofile_gen.go`
 - `defs/*.json`: `node tools/gendefs/gen.mjs "$PWD/tools/parity/node_modules/original" defs`
 
 To change a dependency: edit `go.mod`, run `go mod tidy` and `go mod vendor` (needs a network), read the

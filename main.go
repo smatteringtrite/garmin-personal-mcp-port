@@ -17,7 +17,7 @@ const (
 	serverName    = "garmin-personal"
 	serverVersion = "0.20.0"
 	// portVersion counts the releases of the port for one upstream version.
-	portVersion = serverVersion + "-go.1"
+	portVersion = serverVersion + "-go.2"
 )
 
 func newServer(config Config) *mcp.Server {

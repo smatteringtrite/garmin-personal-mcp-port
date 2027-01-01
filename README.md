@@ -25,7 +25,7 @@ people who would rather have:
 - Not in it: the dashboard and year card (7 tools), the other 12 prompts, the skills, the commands
   (`setup`, `doctor`, `info`, `refresh`, `schedule`, `year-card`) and the remote server.
 
-The version is the original's plus a count: `0.20.0-go.1` is the first port of 0.20.0.
+The version is the original's plus a count: `0.20.0-go.2` is the second port of 0.20.0.
 
 ## What you need
 

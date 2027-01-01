@@ -10,7 +10,7 @@ a port of it, and the tool descriptions and prompts are its texts. Its copyright
 
 ## Garmin's FIT SDK
 
-[@garmin/fitsdk](https://github.com/garmin/fit-javascript-sdk) 21.223.0, Flexible and Interoperable Data
+[@garmin/fitsdk](https://github.com/garmin/fit-javascript-sdk) 21.225.0, Flexible and Interoperable Data
 Transfer (FIT) Protocol License (`garmin_fitsdk.LICENSE.txt`). Three files follow it and are under that
 license, not under the MIT license or 0BSD:
 

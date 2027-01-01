@@ -47,9 +47,13 @@ func enumName(typ string, value any) string {
 	return ""
 }
 
-// categoryConst: the constant of a category, e.g. BENCH_PRESS; "" for an unknown value.
+// categoryConst: the constant of a category, e.g. BENCH_PRESS; "" for an unknown value and for a
+// custom exercise, which then gets the name of its workout step.
 func categoryConst(category any) string {
 	n, _ := fitEnum("exerciseCategory", category)
+	if n.Const == "CUSTOM" {
+		return ""
+	}
 	return n.Const
 }
 

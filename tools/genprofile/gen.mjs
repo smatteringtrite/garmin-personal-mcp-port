@@ -1,4 +1,4 @@
-// Generates fitprofile_gen.go from the FIT profile of @garmin/fitsdk (the version upstream bundles).
+// Generates fitprofile_gen.go from the FIT profile of @garmin/fitsdk.
 // Run: node tools/genprofile/gen.mjs <path to node_modules/@garmin/fitsdk> | gofmt > fitprofile_gen.go
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";

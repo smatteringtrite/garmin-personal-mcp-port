@@ -12,6 +12,8 @@ What is not listed here is meant to be the same, down to the byte. If it is not,
   the same error without a request. The original sends it with every call.
 - *The key can come through a pipe.* With `GARMIN_API_KEY_FILE=/dev/fd/3` the server reads descriptor 3
   once, at the start, and closes it. The launcher uses this.
+- *Exercise names* come from FIT SDK 21.225.0, which has about 100 more than the original's 21.223.0.
+  For those, the original gives the category only.
 - *Redirects:* the request with the key follows none. Others follow at most 10, and never from https
   to http.
 - *Lists of tools* are in alphabetical order, and read-only tools also say `idempotentHint: false`,

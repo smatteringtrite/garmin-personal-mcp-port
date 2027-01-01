@@ -524,6 +524,23 @@ func TestFitGolden(t *testing.T) {
 	}
 }
 
+func TestExerciseNames(t *testing.T) {
+	const plank, custom = 19.0, 65533.0
+	for _, c := range []struct {
+		category, exercise any
+		step, want         string
+	}{
+		{plank, 137.0, "", "Copenhagen Plank"}, // new in FIT SDK 21.225.0
+		{plank, 9999.0, "", "Plank"},
+		{custom, nil, "My Press", "My Press"},
+		{custom, nil, "", "Unknown exercise"},
+	} {
+		if got := exerciseName(c.category, c.exercise, c.step, c.step != ""); got != c.want {
+			t.Errorf("%v: got %q", c, got)
+		}
+	}
+}
+
 func TestUnzipFit(t *testing.T) {
 	zipped, _ := os.ReadFile("testdata/download.zip")
 	raw, _ := os.ReadFile("testdata/download.fit")
